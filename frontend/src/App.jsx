@@ -15,6 +15,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedPlatforms, setSelectedPlatforms] = useState([])
   const [sortBy, setSortBy] = useState('best_match')
+  const [useScraper, setUseScraper] = useState(false) // Toggle for real data
 
   // Results state
   const [results, setResults] = useState(null)
@@ -53,6 +54,7 @@ function App() {
         query: query || undefined,
         platforms: selectedPlatforms.length > 0 ? selectedPlatforms : undefined,
         sort_by: sortBy,
+        use_scraper: useScraper, // Use real scraping when enabled
       }
 
       const data = await searchRestaurants(searchParams)
@@ -63,7 +65,7 @@ function App() {
     } finally {
       setLoading(false)
     }
-  }, [address, searchQuery, selectedPlatforms, sortBy])
+  }, [address, searchQuery, selectedPlatforms, sortBy, useScraper])
 
   // Handle platform filter change
   const handlePlatformChange = useCallback((platforms) => {
@@ -115,21 +117,37 @@ function App() {
                   onChange={handlePlatformChange}
                 />
 
-                <div className="flex items-center gap-2">
-                  <label htmlFor="sort" className="text-sm text-gray-600">
-                    Sort by:
+                <div className="flex items-center gap-4">
+                  {/* Real Data Toggle */}
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={useScraper}
+                      onChange={(e) => setUseScraper(e.target.checked)}
+                      className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600">
+                      Use Real Data
+                      <span className="text-xs text-gray-400 ml-1">(slower)</span>
+                    </span>
                   </label>
-                  <select
-                    id="sort"
-                    value={sortBy}
-                    onChange={(e) => handleSortChange(e.target.value)}
-                    className="input py-2 px-3 text-sm w-auto"
-                  >
-                    <option value="best_match">Best Match</option>
-                    <option value="price">Lowest Price</option>
-                    <option value="delivery_time">Fastest Delivery</option>
-                    <option value="rating">Highest Rated</option>
-                  </select>
+
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="sort" className="text-sm text-gray-600">
+                      Sort by:
+                    </label>
+                    <select
+                      id="sort"
+                      value={sortBy}
+                      onChange={(e) => handleSortChange(e.target.value)}
+                      className="input py-2 px-3 text-sm w-auto"
+                    >
+                      <option value="best_match">Best Match</option>
+                      <option value="price">Lowest Price</option>
+                      <option value="delivery_time">Fastest Delivery</option>
+                      <option value="rating">Highest Rated</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -186,7 +204,16 @@ function App() {
         {loading && !results && (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Searching across all platforms...</p>
+            <p className="text-gray-600">
+              {useScraper
+                ? 'Scraping real data from delivery apps... This may take 30-60 seconds.'
+                : 'Searching across all platforms...'}
+            </p>
+            {useScraper && (
+              <p className="text-sm text-gray-400 mt-2">
+                Launching browsers for DoorDash, Uber Eats, Grubhub, and Seamless
+              </p>
+            )}
           </div>
         )}
       </main>

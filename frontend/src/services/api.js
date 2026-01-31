@@ -6,7 +6,7 @@ const API_BASE = '/api/v1'
 // Create axios instance with default config
 const api = axios.create({
   baseURL: API_BASE,
-  timeout: 30000,
+  timeout: 120000, // 2 minutes for scraper requests
   headers: {
     'Content-Type': 'application/json',
   },
@@ -39,16 +39,71 @@ api.interceptors.response.use(
  * @param {string} [params.query] - Search query
  * @param {string[]} [params.platforms] - Platforms to search
  * @param {string} [params.sort_by] - Sort order
+ * @param {boolean} [params.use_scraper] - Use real scraper (slower but real data)
  * @returns {Promise<Object>} Search results
  */
 export async function searchRestaurants(params) {
-  // If backend is not running, return mock data
+  const { use_scraper, ...searchParams } = params
+
+  // If using scraper, call the scraper endpoint
+  if (use_scraper) {
+    return scrapeRestaurants(searchParams)
+  }
+
+  // Otherwise use the standard search (mock data for now)
   try {
-    const response = await api.post('/search', params)
+    const response = await api.post('/search', searchParams)
     return response
   } catch (error) {
     console.warn('Backend not available, using mock data')
-    return getMockSearchResults(params)
+    return getMockSearchResults(searchParams)
+  }
+}
+
+/**
+ * Scrape restaurants from delivery platforms (real data)
+ * @param {Object} params - Search parameters
+ * @returns {Promise<Object>} Scraped results
+ */
+export async function scrapeRestaurants(params) {
+  try {
+    console.log('Starting real scrape...', params)
+    const response = await api.post('/scrape/search', {
+      address: params.address,
+      city: params.city,
+      state: params.state,
+      zip_code: params.zip_code,
+      query: params.query,
+      platforms: params.platforms || [],
+      headless: true,
+    })
+
+    // Transform scraper response to match expected format
+    return {
+      query: params,
+      matched_restaurants: response.matched_restaurants,
+      unmatched_restaurants: response.unmatched_restaurants,
+      total_restaurants: response.total_restaurants,
+      platforms_searched: response.platforms_searched,
+      platforms_succeeded: response.platforms_succeeded,
+      search_time_ms: response.search_time_ms,
+    }
+  } catch (error) {
+    console.error('Scraper failed:', error)
+    throw error
+  }
+}
+
+/**
+ * Check scraper status
+ * @returns {Promise<Object>} Scraper status
+ */
+export async function getScraperStatus() {
+  try {
+    const response = await api.get('/scrape/status')
+    return response
+  } catch (error) {
+    return { status: 'unavailable', error: error.message }
   }
 }
 

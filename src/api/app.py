@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import structlog
 
 from src.api.routes import router
+from src.api.routes_scraper import router as scraper_router
 from src.core.config import settings
 
 logger = structlog.get_logger()
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
 
     # Include routers
     app.include_router(router, prefix="/api/v1")
+    app.include_router(scraper_router, prefix="/api/v1")
 
     @app.get("/health")
     async def health_check():
