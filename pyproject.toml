@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "food-crawler"
+version = "0.1.0"
+description = "Compare food delivery prices across DoorDash, Uber Eats, Grubhub, and Seamless"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Food Crawler Team"}
+]
+keywords = ["food", "delivery", "comparison", "doordash", "ubereats", "grubhub", "seamless"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "pydantic>=2.5.3",
+    "pydantic-settings>=2.1.0",
+    "httpx>=0.26.0",
+    "aiohttp>=3.9.1",
+    "beautifulsoup4>=4.12.3",
+    "fuzzywuzzy>=0.18.0",
+    "python-Levenshtein>=0.23.0",
+    "geopy>=2.4.1",
+    "redis>=5.0.1",
+    "cachetools>=5.3.2",
+    "python-dotenv>=1.0.0",
+    "tenacity>=8.2.3",
+    "structlog>=24.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.4",
+    "pytest-asyncio>=0.23.3",
+    "pytest-cov>=4.1.0",
+    "httpx-mock>=0.28.0",
+    "mypy>=1.8.0",
+    "ruff>=0.1.14",
+]
+
+scraping = [
+    "playwright>=1.41.0",
+    "selectolax>=0.3.21",
+]
+
+database = [
+    "sqlalchemy>=2.0.25",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.1",
+]
+
+[project.scripts]
+food-crawler = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/example/food-crawler"
+Documentation = "https://github.com/example/food-crawler#readme"
+Repository = "https://github.com/example/food-crawler"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --cov=src --cov-report=term-missing"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+ignore = ["E501"]
